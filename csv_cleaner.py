@@ -2,6 +2,22 @@ import csv
 from datetime import datetime
 
 KEYS = ["name", "date", "amount"]
+FIELD_NAMES = {
+    "name":"商品名稱",
+    "date":"日期",
+    "amount":"金額"
+}
+REASONS = {
+    "empty":"未輸入",
+    "whitespace":"前後存在空格",
+    "bad_format":"格式錯誤",
+    "not_a_number":"存在非數字",
+    "not_positive":"不是正數",
+    "not_integer":"不是整數"
+}
+EXCEPTION = {
+"bad_format":"(範例:2026-06-30)"
+}
 
 def check_name(name):
     reasons = []
@@ -95,10 +111,32 @@ def process_file(data_name):
             incorrect_rows.append({"row":row, "reasons":reasons})
     return error, correct_rows, incorrect_rows
 
+def show_rows(correct_rows, incorrect_rows):
+    print(f"檢測完畢，正確的資料一共有{len(correct_rows)}條，錯誤的資料一共有{len(incorrect_rows)}條")
+    print("以下為錯誤資料及對應錯誤原因，請檢視")
+    for num, incorrect_row in enumerate(incorrect_rows, start = 1):
+        print()
+        print(f"第{num}筆:")
+        print(incorrect_row["row"])
+        a = {}
+        for reason in incorrect_row["reasons"]:
+            field = reason["field"]
+            text = REASONS[reason["error"]]
+            if field == "date" and reason["error"] == "bad_format":
+                text += EXCEPTION[reason["error"]]
+            if field not in a:
+                a[field] = []
+            a[field].append(text)
+        for key, value in a.items():
+            print(FIELD_NAMES[key]+":"+"、".join(value))
+
+
+
+
 def main():
     print("程式啟動，若要關閉，請在輸入檢測檔案名稱階段輸入q")
-    print()
     while True:
+        print()
         data_name = input("輸入想檢測的檔案名稱:（範例：data.csv）")
         print()
         if data_name.lower() == "q":
@@ -115,37 +153,7 @@ def main():
             print("對應名稱的檔案格式與本程式欲檢測的目標不符")
             continue
         else:
-            print(f"檢測完畢，正確的資料一共有{len(correct_rows)}條，錯誤的資料一共有{len(incorrect_rows)}條")
-            print("以下為錯誤資料及對應錯誤原因，請檢視")
-            print()
-            num = 0
-            for incorrect_row in incorrect_rows:
-                num = num + 1
-                print(f"第{num}條:{incorrect_row['row']}")
-                for reason in incorrect_row["reasons"]:
-                    if reason["field"] == "name":
-                        if reason["error"] == "empty":
-                            print("商品名稱:未輸入")
-                        elif reason["error"] =="whitespace":
-                            print("商品名稱:存在空格")
-                    if reason["field"] == "date":
-                        if reason["error"] == "empty":
-                            print("日期:未輸入")
-                        elif reason["error"] == "whitespace":
-                            print("日期:存在空格")
-                        if reason["error"] == "bad_format":
-                            print("日期:格式錯誤(範例:2026-06-30)")
-                    if reason["field"] == "amount":
-                        if reason["error"] == "empty":
-                            print("金額:未輸入")
-                        elif reason["error"] == "whitespace":
-                            print("金額:存在空格")
-                        if reason["error"] == "not_a_number":
-                            print("金額:並非數字")
-                        if reason["error"] == "not_positive":
-                            print("金額:不是正數")
-                        if reason["error"] == "not_integer":
-                            print("金額:不是整數")
-                print()
+            show_rows(correct_rows, incorrect_rows)
+            
                 
 main()
